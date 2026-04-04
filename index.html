@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潛水大探索</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #003366;
+            font-family: Arial, sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            color: white;
+        }
+        #game-container {
+            position: relative;
+            width: 400px;
+            height: 600px;
+            background: linear-gradient(180deg, #0099cc 0%, #003366 100%);
+            border: 3px solid #00ccff;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: background 1.5s ease;
+        }
+        #player {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-color: #ffcc00;
+            border-radius: 50% 50% 0 0;
+            left: 180px;
+            top: 100px;
+            z-index: 10;
+            /* 玩家視覺效果增強 */
+            border: 2px solid #ff9900;
+            box-shadow: 0 0 5px rgba(255, 204, 0, 0.5);
+        }
+        /* 增加潛水面罩 */
+        #player::before {
+            content: '';
+            position: absolute;
+            width: 30px;
+            height: 15px;
+            background-color: #0088cc;
+            border-radius: 15px 15px 0 0;
+            top: 5px;
+            left: 5px;
+            border: 2px solid #006699;
+        }
+        /* 增加氧氣罐 */
+        #player::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 25px;
+            background-color: #cccccc;
+            border-radius: 5px;
+            top: 10px;
+            left: 12px;
+            border: 1px solid #999999;
+            z-index: -1;
+        }
+	#mute-button {
+    position: absolute;
+    right: 10px;
+    bottom: 40px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 2px solid #00ccff;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    transition: all 0.3s;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#mute-button:hover {
+    background-color: rgba(0, 204, 255, 0.3);
+    transform: scale(1.1);
+    box-shadow: 0 0 10px rgba(0, 204, 255, 0.5);
+}
+
+#mute-button:active {
+    transform: scale(0.95);
+}
+        .obstacle {
+            position: absolute;
+            background-color: #333333;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.5);
+            border: 1px solid #555555;
+        }
+        .shark {
+            position: absolute;
+            background-color: #777777;
+            width: 60px;
+            height: 30px;
+            border-radius: 10px 30px 30px 10px;
+            /* 鯊魚視覺效果增強 */
+            border: 1px solid #999999;
+        }
+        /* 鯊魚鰭 */
+        .shark::before {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background-color: #777777;
+            top: -10px;
+            left: 20px;
+            clip-path: polygon(0 100%, 50% 0, 100% 100%);
+            border: 1px solid #999999;
+        }
+        /* 鯊魚尾巴 */
+        .shark::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 20px;
+            background-color: #777777;
+            top: 5px;
+            right: -12px;
+            clip-path: polygon(0 0, 0 100%, 100% 50%);
+            border: 1px solid #999999;
+        }
+        .bubble {
+            position: absolute;
+            background-color: #b3ffff;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            opacity: 0.8;
+            /* 氣泡視覺效果增強 */
+            border: 1px solid #99ffff;
+            box-shadow: 0 0 5px rgba(179, 255, 255, 0.5);
+        }
+        /* 氣泡內部反光效果 */
+        .bubble::before {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            opacity: 0.7;
+        }
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 5;
+        }
+        #oxygen-bar-container, #health-bar-container {
+            width: 150px;
+            height: 20px;
+            background-color: #444444;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        #oxygen-bar, #health-bar {
+            height: 100%;
+            width: 100%;
+            border-radius: 10px;
+            transition: width 0.3s;
+        }
+        #oxygen-bar {
+            background-color: #00ccff;
+        }
+        #health-bar {
+            background-color: #ff3333;
+        }
+        #score {
+            color: white;
+            font-size: 20px;
+            text-align: center;
+            margin-top: 5px;
+            z-index: 5;
+        }
+        #depth {
+            position: absolute;
+            right: 10px;
+            bottom: 10px;
+            color: white;
+            font-size: 16px;
+            z-index: 5;
+        }
+	#mute-button {
+    background: none;
+    border: 2px solid #00ccff;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    border-radius: 5px;
+    padding: 5px 8px;
+    transition: all 0.3s;
+}
+
+#mute-button:hover {
+    background-color: #00ccff;
+    transform: scale(1.1);
+}
+
+#mute-button:active {
+    transform: scale(0.95);
+}
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+        .screen.hidden {
+            display: none;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #00ccff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #0099cc;
+        }
+    </style>
+<audio id="bgMusic" loop>
+        <source src="my-background-music.mp3" type="audio/mpeg">
+    </audio>
+    <audio id="jumpSound">
+        <source src="https://cdnjs.cloudflare.com/ajax/libs/html5-boilerplate/8.0.0/audio/jump.wav" type="audio/wav">
+    </audio>
+    <audio id="bubbleSound">
+        <source src="https://cdnjs.cloudflare.com/ajax/libs/html5-boilerplate/8.0.0/audio/bubble.wav" type="audio/wav">
+    </audio>
+</head>
+<body>
+    <h1>潛水大探索</h1>
+    <div id="game-container">
+        <div id="player"></div>
+        <div id="hud">
+            <div>
+                <div id="oxygen-bar-container">
+                    <div id="oxygen-bar"></div>
+                </div>
+                <div>氧氣</div>
+            </div>
+            <div>
+                <div id="health-bar-container">
+                    <div id="health-bar"></div>
+                </div>
+                <div>生命</div>
+            </div>
+        </div>
+        <div id="score">分數: 0</div>
+        <div id="depth">深度: 0m (淺水區)</div>
+<button id="mute-button">🔊</button>
+        
+        <!-- 開始畫面 -->
+        <div id="start-screen" class="screen">
+            <h1>潛水大探索</h1>
+            <p>使用方向鍵控制潛水員往上</p>
+	    <p>(藉由障礙物續一次跳躍)下左右移動</p>
+            <p>潛得越深分數越高，但氧氣會逐漸減少</p>
+            <p>收集氣泡補充氧氣，避開障礙物和鯊魚</p>
+            <button id="start-button">開始遊戲</button>
+        </div>
+        
+        <!-- 結束畫面 -->
+        <div id="end-screen" class="screen hidden">
+            <h2>遊戲結束</h2>
+            <div id="final-score">分數: 0</div>
+            <div id="final-depth">最大深度: 0m</div>
+            <button id="restart-button">再玩一次</button>
+        </div>
+    </div>
+
+    <script>
+        // 獲取DOM元素
+        const player = document.getElementById('player');
+        const gameContainer = document.getElementById('game-container');
+        const oxygenBar = document.getElementById('oxygen-bar');
+        const healthBar = document.getElementById('health-bar');
+        const scoreDisplay = document.getElementById('score');
+        const depthDisplay = document.getElementById('depth');
+        const startScreen = document.getElementById('start-screen');
+        const endScreen = document.getElementById('end-screen');
+        const finalScore = document.getElementById('final-score');
+        const finalDepth = document.getElementById('final-depth');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        
+        // 遊戲變數
+        let playerPos = { x: 180, y: 100 };
+        let playerVelocity = { x: 0, y: 0 };
+        let playerSize = { width: 40, height: 40 };
+        let gameWidth = 400;
+        let gameHeight = 600;
+        let obstacles = [];
+        let sharks = [];
+        let bubbles = [];
+        let oxygen = 100;
+        let health = 100;
+let sharksAvoided = 0;
+let depthScore = 0;
+let timeBonus = 0;
+let gameStartTime = 0;
+let totalGameTime = 0;
+let zoneExplorationBonus = {
+    "淺水區": false,
+    "中等深度": false,
+    "深水區": false,
+    "危險深度": false
+};
+
+        let score = 0;
+        let depth = totalGameTime;
+        let maxDepth = totalGameTime;
+        let gameRunning = false;
+        let keys = {};
+        let lastObstacleTime = 0;
+        let lastSharkTime = 0;
+        let lastBubbleTime = 0;
+        let frameCount = 0;
+        let animationId = null;
+	let bubbleCollected = 0;
+	let canJump = false; // 是否可以跳躍
+        
+        // 難度區域定義 (以深度為基準)
+        const difficultyZones = [
+            { depth: 0, name: "淺水區", color: "#D2E9FF" },
+            { depth: 200, name: "中等深度", color: "#003060" },
+            { depth: 350, name: "深水區", color: "#000079" },
+            { depth: 500, name: "危險深度", color: "#3C3C3C" }
+        ];
+
+        // 控制器監聽
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+        });
+        
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // 開始遊戲事件監聽
+        startButton.addEventListener('click', startGame);
+        restartButton.addEventListener('click', startGame);
+
+        // 開始遊戲函數
+        function startGame() {
+            // 重置遊戲狀態
+            resetGame();
+
+	// 開始播放背景音樂
+    const bgMusic = document.getElementById('bgMusic');
+    if (bgMusic) {
+        bgMusic.currentTime = 0;
+        bgMusic.play().catch(e => console.log('音樂播放失敗:', e));
+    }
+            
+            // 隱藏所有畫面
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            
+            // 設置遊戲狀態為運行中
+            gameRunning = true;
+
+// 記錄遊戲開始時間
+gameStartTime = Date.now();
+            
+            // 確保清除之前的動畫幀
+            if (animationId !== null) {
+                cancelAnimationFrame(animationId);
+            }
+            
+            // 開始遊戲循環
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // 重置遊戲狀態
+        function resetGame() {
+            playerPos = { x: 180, y: 100 };
+            playerVelocity = { x: 0, y: 0 };
+            
+            // 清理所有現有的遊戲元素
+            clearGameElements();
+            
+            // 重置遊戲數據
+            obstacles = [];
+            sharks = [];
+            bubbles = [];
+            oxygen = 100;
+            health = 100;
+            score = 0;
+            depth = 0;
+            maxDepth = 0;
+            frameCount = 0;
+            lastObstacleTime = 0;
+            lastSharkTime = 0;
+            lastBubbleTime = 0;
+            
+            // 更新UI
+            updateUI();
+
+// 重置計分變數
+bubbleCollected = 0;
+sharksAvoided = 0;
+depthScore = 0;
+timeBonus = 0;
+totalGameTime = 0;
+zoneExplorationBonus = {
+    "淺水區": false,
+    "中等深度": false,
+    "深水區": false,
+    "危險深度": false
+};
+            
+            // 重置玩家位置
+            player.style.left = playerPos.x + 'px';
+            player.style.top = playerPos.y + 'px';
+	// 初始化音效
+    const bgMusic = document.getElementById('bgMusic');
+    const jumpSound = document.getElementById('jumpSound');
+    const bubbleSound = document.getElementById('bubbleSound');
+    // 設置音量（考慮靜音狀態）
+    if (!isMuted) {
+    if (bgMusic) bgMusic.volume = 0.3;
+    if (jumpSound) jumpSound.volume = 0.5;
+    if (bubbleSound) bubbleSound.volume = 0.6;
+} else {
+    if (bgMusic) bgMusic.volume = 0;
+    if (jumpSound) jumpSound.volume = 0;
+    if (bubbleSound) bubbleSound.volume = 0;
+}
+        }
+        
+        // 清理遊戲元素
+        function clearGameElements() {
+            // 移除所有障礙物
+            obstacles.forEach(obstacle => {
+                if (obstacle.element && obstacle.element.parentNode) {
+                    gameContainer.removeChild(obstacle.element);
+                }
+            });
+            
+            // 移除所有鯊魚
+            sharks.forEach(shark => {
+                if (shark.element && shark.element.parentNode) {
+                    gameContainer.removeChild(shark.element);
+                }
+            });
+            
+            // 移除所有氣泡
+            bubbles.forEach(bubble => {
+                if (bubble.element && bubble.element.parentNode) {
+                    gameContainer.removeChild(bubble.element);
+                }
+            });
+        }
+
+// 靜音按鈕功能
+const muteButton = document.getElementById('mute-button');
+let isMuted = false;
+
+muteButton.addEventListener('click', function() {
+    const bgMusic = document.getElementById('bgMusic');
+    const jumpSound = document.getElementById('jumpSound');
+    const bubbleSound = document.getElementById('bubbleSound');
+    
+    if (isMuted) {
+        // 取消靜音
+        if (bgMusic) bgMusic.volume = 0.3;
+        if (jumpSound) jumpSound.volume = 0.5;
+        if (bubbleSound) bubbleSound.volume = 0.6;
+        this.textContent = '🔊';
+        isMuted = false;
+    } else {
+        // 靜音
+        if (bgMusic) bgMusic.volume = 0;
+        if (jumpSound) jumpSound.volume = 0;
+        if (bubbleSound) bubbleSound.volume = 0;
+        this.textContent = '🔇';
+        isMuted = true;
+    }
+});
+
+        // 遊戲主循環
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            frameCount++;
+            
+            // 更新玩家位置和速度
+            updatePlayer();
+            
+            // 計算當前難度係數 (基於深度)
+            const depthFactor = calculateDifficultyFactor();
+            
+            // 生成障礙物、鯊魚和氣泡 (難度隨深度調整)
+            const obstacleInterval = Math.max(80, Math.floor(120 / depthFactor.obstacles));
+            if (frameCount - lastObstacleTime > obstacleInterval) {
+                // 深度越深，障礙物生成頻率越高
+                generateObstacle(depthFactor.obstacles/(depthFactor.obstacles*0.8));
+                lastObstacleTime = frameCount;
+                
+                // 在高難度時有機會額外生成一個障礙物
+                if (depthFactor.obstacles > 3 && Math.random() < 0.2) {
+                    setTimeout(() => {
+                        if (gameRunning) generateObstacle(depthFactor.obstacles);
+                    }, 500);
+                }
+            }
+            
+            const sharkInterval = Math.max(100, Math.floor(360 / depthFactor.sharks));
+            if (frameCount - lastSharkTime > sharkInterval) {
+                // 深度越深，鯊魚生成頻率越高
+                generateShark(depthFactor.sharks);
+                lastSharkTime = frameCount;
+                
+                // 在高難度時有機會額外生成一條鯊魚
+                if (depthFactor.sharks > 2.5 && Math.random() < 0.1) {
+                    setTimeout(() => {
+                        if (gameRunning) generateShark(depthFactor.sharks);
+                    }, 800);
+                }
+            }
+            
+            // 氣泡間隔隨深度增加 (深處氣泡較少)
+            const bubbleInterval = Math.min(300, Math.floor(180 * depthFactor.bubbles));
+            if (frameCount - lastBubbleTime > bubbleInterval) {
+                generateBubble();
+                lastBubbleTime = frameCount;
+                
+                // 在淺水區有機會額外生成一個氣泡
+                if (depthFactor.bubbles < 1.2 && Math.random() < 0.7) {
+                    setTimeout(() => {
+                        if (gameRunning) generateBubble();
+                    }, 1000);
+                }
+            }
+            
+            // 更新障礙物位置
+            updateObstacles();
+            
+            // 更新鯊魚位置
+            updateSharks();
+            
+            // 更新氣泡位置
+            updateBubbles();
+
+
+            // 碰撞檢測
+            checkCollisions();
+            
+    
+
+            
+            // 更新氧氣和深度
+            updateOxygen();
+            updateDepth();
+            updateScore();
+            
+            // 更新UI
+            updateUI();
+            
+            // 檢查遊戲結束條件
+            if (oxygen <= 0 || health <= 0) {
+                endGame();
+                return;
+            }
+            
+            // 請求下一幀
+            animationId = requestAnimationFrame(gameLoop);
+        }
+
+        // 更新玩家位置
+        function updatePlayer() {
+            // 水中阻力
+            playerVelocity.x *= 0.8;
+            playerVelocity.y *= 0.8;
+            
+            // 鍵盤控制
+            const speed = 0.5;
+            if (keys['ArrowLeft']) playerVelocity.x -= speed;
+            if (keys['ArrowRight']) playerVelocity.x += speed;
+            // 修改向上移動邏輯 - 類似跳躍
+    	if (keys['ArrowUp'] && !keys['ArrowUp_pressed'] && canJump) {
+        playerVelocity.y -= 20; // 給一個向上的衝力
+        keys['ArrowUp_pressed'] = true; // 標記已按下
+	canJump = false; // 跳躍後不能再跳，直到再次接觸障礙物
+	// 播放跳躍音效
+    const jumpSound = document.getElementById('jumpSound');
+    if (jumpSound) {
+        jumpSound.currentTime = 0;
+        jumpSound.play().catch(e => console.log('跳躍音效播放失敗:', e));
+    }
+    	}
+    	if (!keys['ArrowUp']) {
+        keys['ArrowUp_pressed'] = false; // 放開時重置
+    	}
+	//原本可以一直往上游if (keys['ArrowUp']) playerVelocity.y -= speed;
+            if (keys['ArrowDown']) playerVelocity.y += speed;
+            
+            // 自然下沉 (輕微重力)
+            playerVelocity.y += 0.1;
+            
+            // 更新位置
+            playerPos.x += playerVelocity.x;
+            playerPos.y += playerVelocity.y;
+            
+            // 邊界檢查
+            if (playerPos.x < 0) {
+                playerPos.x = 0;
+                playerVelocity.x = 0;
+            }
+            if (playerPos.x > gameWidth - playerSize.width) {
+                playerPos.x = gameWidth - playerSize.width;
+                playerVelocity.x = 0;
+            }
+            if (playerPos.y < 0) {
+                playerPos.y = 0;
+                playerVelocity.y = 0;
+            }
+            if (playerPos.y > gameHeight - playerSize.height) {
+                playerPos.y = gameHeight - playerSize.height;
+                playerVelocity.y = 0;
+            }
+            
+            // 更新玩家位置
+            player.style.left = playerPos.x + 'px';
+            player.style.top = playerPos.y + 'px';
+        }
+
+        // 生成障礙物
+        function generateObstacle(difficultyFactor = 1) {
+            // 難度越高，障礙物越大
+            const sizeFactor = Math.min(2, 0.8);
+            const obstacleWidth = Math.random() * 20 * sizeFactor + 50;
+            const obstacleHeight = 20;
+	//舊Math.random() * 20 * sizeFactor + 10
+            const obstacleX = Math.random() * (gameWidth - obstacleWidth);
+            const obstacleY = gameHeight;
+            
+            const obstacle = document.createElement('div');
+            obstacle.className = 'obstacle';
+            obstacle.style.width = obstacleWidth + 'px';
+            obstacle.style.height = obstacleHeight + 'px';
+            obstacle.style.left = obstacleX + 'px';
+            obstacle.style.top = obstacleY + 'px';
+            
+            // 根據難度調整障礙物顏色，越深越暗
+            const darkness = Math.min(90, Math.floor(30 + difficultyFactor * 15));
+            obstacle.style.backgroundColor = `rgb(${darkness}, ${darkness}, ${darkness})`;
+            obstacle.style.borderColor = `rgb(${darkness + 20}, ${darkness + 20}, ${darkness + 20})`;
+            
+            gameContainer.appendChild(obstacle);
+            
+            // 深度越深，障礙物移動越快
+            const speedFactor = 0.2 + (difficultyFactor * 0.3);
+            
+            obstacles.push({
+                element: obstacle,
+                x: obstacleX,
+                y: obstacleY,
+                width: obstacleWidth,
+                height: obstacleHeight,
+                speed: (Math.random() * 1 + 1) * speedFactor,
+                solid: true // 標記為實體障礙物
+            });
+        }
+
+        // 生成鯊魚
+        function generateShark(difficultyFactor = 1) {
+            const sharkX = Math.random() < 0.5 ? -60 : gameWidth;
+            const sharkY = Math.random() * (gameHeight - 100) + 100;
+            const direction = sharkX < 0 ? 1 : -1;
+            
+            const shark = document.createElement('div');
+            shark.className = 'shark';
+            shark.style.left = sharkX + 'px';
+            shark.style.top = sharkY + 'px';
+            
+            // 深度越深，鯊魚越兇猛 (顏色越深)
+            const darkness = Math.min(180, Math.floor(120 + difficultyFactor * 30));
+            shark.style.backgroundColor = `rgb(${darkness}, ${darkness}, ${darkness})`;
+            
+            if (direction < 0) {
+                shark.style.transform = 'scaleX(-1)';
+            }
+            
+            // 難度高的鯊魚有閃爍的紅色邊框
+            if (difficultyFactor > 2) {
+                shark.style.border = '2px solid #ff3333';
+                shark.style.boxShadow = '0 0 8px rgba(255, 51, 51, 0.7)';
+                
+                // 添加危險鯊魚的閃爍效果
+                let isRed = true;
+                const blinkInterval = setInterval(() => {
+                    if (!shark.parentNode) {
+                        clearInterval(blinkInterval);
+                        return;
+                    }
+                    isRed = !isRed;
+                    shark.style.borderColor = isRed ? '#ff3333' : '#990000';
+                }, 200);
+            }
+            
+            gameContainer.appendChild(shark);
+            
+            // 深度越深，鯊魚游得越快
+            const speedFactor = Math.min(2, 0.3 + (difficultyFactor * 0.3));
+            
+            sharks.push({
+                element: shark,
+                x: sharkX,
+                y: sharkY,
+                width: 60,
+                height: 30,
+                direction: direction,
+                speed: (Math.random() * 2 + 2) * speedFactor,
+                // 深度越深的鯊魚造成的傷害越大
+                damage: Math.floor(15 + difficultyFactor * 5)
+            });
+        }
+
+        // 生成氣泡
+        function generateBubble() {
+            const bubbleX = Math.random() * (gameWidth - 20);
+            const bubbleY = gameHeight;
+            
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.style.left = bubbleX + 'px';
+            bubble.style.top = bubbleY + 'px';
+            
+            gameContainer.appendChild(bubble);
+            
+            bubbles.push({
+                element: bubble,
+                x: bubbleX,
+                y: bubbleY,
+                width: 30,
+                height: 30,
+                speed: Math.random() * 1 + 1
+            });
+        }
+
+        // 更新障礙物位置
+        function updateObstacles() {
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const obstacle = obstacles[i];
+                obstacle.y -= obstacle.speed;
+                obstacle.element.style.top = obstacle.y + 'px';
+                
+                if (obstacle.y + obstacle.height < 0) {
+                    gameContainer.removeChild(obstacle.element);
+                    obstacles.splice(i, 1);
+                }
+            }
+        }
+
+        // 更新鯊魚位置
+function updateSharks() {
+    for (let i = sharks.length - 1; i >= 0; i--) {
+        const shark = sharks[i];
+        shark.x += shark.speed * shark.direction;
+        shark.element.style.left = shark.x + 'px';
+        
+        if ((shark.direction > 0 && shark.x > gameWidth) || 
+            (shark.direction < 0 && shark.x + shark.width < 0)) {
+            // 成功避開鯊魚
+            sharksAvoided++;
+            score += 20;
+            gameContainer.removeChild(shark.element);
+            sharks.splice(i, 1);
+        }
+    }
+}
+
+        // 更新氣泡位置
+        function updateBubbles() {
+            for (let i = bubbles.length - 1; i >= 0; i--) {
+                const bubble = bubbles[i];
+                bubble.y -= bubble.speed;
+                bubble.element.style.top = bubble.y + 'px';
+                
+                if (bubble.y + bubble.height < 0) {
+                    gameContainer.removeChild(bubble.element);
+                    bubbles.splice(i, 1);
+                }
+            }
+        }
+
+        // 碰撞檢測
+function checkCollisions() {
+    // 玩家與障礙物碰撞 - 障礙物阻擋玩家而不是消失
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obstacle = obstacles[i];
+        if (isColliding(playerPos, playerSize, obstacle)) {
+            // 計算碰撞反應
+            handleObstacleCollision(obstacle);
+        }
+    }
+           // 玩家與鯊魚碰撞
+    for (let i = sharks.length - 1; i >= 0; i--) {
+        const shark = sharks[i];
+        if (isColliding(playerPos, playerSize, shark)) {
+            // 使用鯊魚自身的傷害值，或默認為20
+            const damage = shark.damage || 20;
+            health -= damage;
+            gameContainer.removeChild(shark.element);
+            sharks.splice(i, 1);
+            flashPlayer('red');
+            
+            // 扣除分數 (被鯊魚咬會扣分)
+            score = Math.max(0, score - 50);
+            
+            // 添加視覺和聽覺反饋
+            shakeScreen();
+        }
+    }
+    
+    // 玩家與氣泡碰撞
+    for (let i = bubbles.length - 1; i >= 0; i--) {
+        const bubble = bubbles[i];
+        if (isColliding(playerPos, playerSize, bubble)) {
+            oxygen = Math.min(100, oxygen + 40);
+            gameContainer.removeChild(bubble.element);
+            bubbles.splice(i, 1);
+            flashPlayer('cyan');
+            
+	    
+            // 收集氣泡增加分數
+            bubbleCollected++;
+            score += 30;
+
+// 播放氣泡音效
+    const bubbleSound = document.getElementById('bubbleSound');
+    if (bubbleSound) {
+        bubbleSound.currentTime = 0;
+        bubbleSound.play().catch(e => console.log('氣泡音效播放失敗:', e));
+    }
+            
+            // 顯示得分效果
+            showScoreEffect(playerPos.x, playerPos.y, '+30');
+        }
+    }
+}
+        
+        // 處理與障礙物的碰撞
+function handleObstacleCollision(obstacle) {
+    // 確定碰撞方向
+    const overlapLeft = (playerPos.x + playerSize.width) - obstacle.x;
+    const overlapRight = (obstacle.x + obstacle.width) - playerPos.x;
+    const overlapTop = (playerPos.y + playerSize.height) - obstacle.y;
+    const overlapBottom = (obstacle.y + obstacle.height) - playerPos.y;
+    
+    // 找出最小重疊方向
+    const minOverlap = Math.min(overlapLeft, overlapRight, overlapTop, overlapBottom);
+    
+    // 依據最小重疊方向調整玩家位置
+    if (minOverlap === overlapLeft) {
+        // 從左側碰撞
+        playerPos.x = obstacle.x - playerSize.width;
+        playerVelocity.x = -playerVelocity.x * 0.5;
+    } else if (minOverlap === overlapRight) {
+        // 從右側碰撞
+        playerPos.x = obstacle.x + obstacle.width;
+        playerVelocity.x = -playerVelocity.x * 0.5;
+    } else if (minOverlap === overlapTop) {
+        // 從上方碰撞 - 只阻止向下穿透，允許向上游
+        playerPos.y = obstacle.y - playerSize.height;
+	canJump = true; // 可以跳躍
+        if (playerVelocity.y > 0) { // 只在向下移動時阻止
+            playerVelocity.y = 0;
+        }
+    } else if (minOverlap === overlapBottom) {
+        // 從下方碰撞
+        playerPos.y = obstacle.y + obstacle.height;
+        if (playerVelocity.y < 0) { // 只在向上移動時阻止
+            playerVelocity.y = 0;
+        }
+    }
+    
+    // 更新玩家位置
+    player.style.left = playerPos.x + 'px';
+    player.style.top = playerPos.y + 'px';
+}
+
+        // 碰撞檢測輔助函數
+        function isColliding(pos1, size1, obj2) {
+            return pos1.x < obj2.x + obj2.width &&
+                   pos1.x + size1.width > obj2.x &&
+                   pos1.y < obj2.y + obj2.height &&
+                   pos1.y + size1.height > obj2.y;
+        }
+
+        // 玩家閃爍效果
+        function flashPlayer(color) {
+            const originalBgColor = player.style.backgroundColor;
+            player.style.backgroundColor = color;
+            setTimeout(() => {
+                player.style.backgroundColor = originalBgColor;
+            }, 200);
+        }
+
+        // 更新氧氣
+        function updateOxygen() {
+            // 氧氣隨著深度逐漸減少
+            const diffFactor = calculateDifficultyFactor();
+            oxygen -= 0.03 * diffFactor.oxygen*(diffFactor.oxygen-0.9);
+            oxygen = Math.max(0, oxygen);
+            
+            // 更新氧氣條顏色 (氧氣不足時變為警告色)
+            if (oxygen < 30) {
+                oxygenBar.style.backgroundColor = oxygen < 15 ? '#ff3333' : '#ffcc00';
+                
+                // 氧氣極低時閃爍
+                if (oxygen < 15 && frameCount % 20 < 10) {
+                    oxygenBar.style.opacity = '0.5';
+                } else {
+                    oxygenBar.style.opacity = '1';
+                }
+            } else {
+                oxygenBar.style.backgroundColor = '#00ccff';
+                oxygenBar.style.opacity = '1';
+            }
+        }
+        
+        // 屏幕震動效果
+        function shakeScreen() {
+            const originalTransition = gameContainer.style.transition;
+            gameContainer.style.transition = 'none';
+            
+            let shakeCount = 0;
+            const maxShakes = 5;
+            const shakeInterval = setInterval(() => {
+                if (shakeCount >= maxShakes) {
+                    clearInterval(shakeInterval);
+                    gameContainer.style.transform = 'translate(0, 0)';
+                    gameContainer.style.transition = originalTransition;
+                    return;
+                }
+                
+                const xOffset = Math.random() * 10 - 5;
+                const yOffset = Math.random() * 10 - 5;
+                gameContainer.style.transform = `translate(${xOffset}px, ${yOffset}px)`;
+                shakeCount++;
+            }, 50);
+        }
+
+        // 計算當前難度係數
+        function calculateDifficultyFactor() {
+            // 根據深度計算不同項目的難度係數
+            const baseDepthFactor = 1 + (depth / 250); // 基礎難度因子
+            
+            return {
+                obstacles: baseDepthFactor * 1.1, // 障礙物難度增長較快
+                sharks: baseDepthFactor * 1.1,    // 鯊魚難度適中增長
+                bubbles: Math.max(0.5, 3 - baseDepthFactor * 0.8), // 氣泡隨深度減少
+                oxygen: baseDepthFactor * 1.3     // 氧氣消耗隨深度增加
+            };
+        }
+        
+        // 獲取當前難度區域
+        function getCurrentZone() {
+            // 從深到淺檢查，找到第一個深度閾值小於當前深度的區域
+            for (let i = difficultyZones.length - 1; i >= 0; i--) {
+                if (depth >= difficultyZones[i].depth) {
+                    return difficultyZones[i];
+                }
+            }
+            return difficultyZones[0]; // 默認為淺水區
+        }
+
+        // 更新深度及相關UI
+function updateDepth() {
+    depth = Math.floor(totalGameTime*5);
+    maxDepth = Math.max(maxDepth, depth);
+    
+    // 根據當前區域更新背景色
+    const currentZone = getCurrentZone();
+    // 漸變顏色從當前區域到下一個區域
+    gameContainer.style.background = `linear-gradient(180deg, ${currentZone.color} 0%, ${
+        currentZone.depth >= 500 ? "#001133" : difficultyZones[difficultyZones.findIndex(z => z.depth === currentZone.depth) + 1]?.color || "#003366"
+    } 100%)`;
+    
+    // 更新深度顯示，加入區域名稱
+    depthDisplay.textContent = `深度: ${depth}m (${currentZone.name})`;
+    
+    // 區域探索獎勵
+    if (!zoneExplorationBonus[currentZone.name]) {
+        zoneExplorationBonus[currentZone.name] = true;
+        
+        // 根據區域難度給予不同獎勵
+        let bonusPoints = 0;
+        switch(currentZone.name) {
+            case "淺水區":
+                bonusPoints = 30;
+                break;
+            case "中等深度":
+                bonusPoints = 100;
+                break;
+            case "深水區":
+                bonusPoints = 200;
+                break;
+            case "危險深度":
+                bonusPoints = 500;
+                break;
+        }
+        
+        score += bonusPoints;
+        showScoreEffect(playerPos.x, playerPos.y, `+${bonusPoints} 探索獎勵`);
+    }
+}
+
+        // 更新分數
+function updateScore() {
+    // 深度分數 (更精確的計算)
+    depthScore = Math.floor(maxDepth * 2);
+    
+    // 計算遊戲時間（秒）
+    totalGameTime = (Date.now() - gameStartTime) / 1000;
+    
+    // 存活時間獎勵 (每10秒給予獎勵)
+    timeBonus = Math.floor(totalGameTime / 10) * 15;
+    
+    // 總分計算 (基礎分數已經在各事件中累積，這裡不再重複計算)
+    // score已經在各個事件中更新，這裡不需要再更新
+}
+
+        // 更新UI
+        function updateUI() {
+            oxygenBar.style.width = oxygen + '%';
+            healthBar.style.width = health + '%';
+            scoreDisplay.textContent = '分數: ' + score;
+            depthDisplay.textContent = '深度: ' + depth + 'm';
+        }
+
+// 結束遊戲
+function endGame() {
+    gameRunning = false;
+
+// 停止背景音樂
+    const bgMusic = document.getElementById('bgMusic');
+    if (bgMusic) {
+        bgMusic.pause();
+    }
+    
+    if (animationId !== null) {
+        cancelAnimationFrame(animationId);
+        animationId = null;
+    }
+    
+    // 計算探索獎勵總分
+    let explorationTotal = 0;
+    for (const zone in zoneExplorationBonus) {
+        if (zoneExplorationBonus[zone]) {
+            switch(zone) {
+                case "淺水區": explorationTotal += 50; break;
+                case "中等深度": explorationTotal += 100; break;
+                case "深水區": explorationTotal += 200; break;
+                case "危險深度": explorationTotal += 500; break;
+            }
+        }
+    }
+    
+    // 修改最終分數顯示，包含詳細明細
+    finalScore.innerHTML = `
+        <div>最終分數: ${score}</div>
+        <div style="font-size: 0.9em; margin-top: 10px;">
+            <div>最大深度: ${maxDepth}m (基礎分: ${depthScore})</div>
+            <div>收集氣泡: ${bubbleCollected} 個 (得分: ${bubbleCollected * 30})</div>
+            <div>避開鯊魚: ${sharksAvoided} 條 (得分: ${sharksAvoided * 20})</div>
+            <div>探索獎勵: ${explorationTotal}</div>
+            <div>生存時間: ${Math.floor(totalGameTime)}秒 (時間獎勵: ${timeBonus})</div>
+        </div>
+    `;
+    
+    finalDepth.textContent = '最大深度: ' + maxDepth + 'm';
+    
+    // 顯示結束畫面
+    endScreen.classList.remove('hidden');
+}
+
+        // 添加得分視覺效果
+function showScoreEffect(x, y, text) {
+    const effect = document.createElement('div');
+    effect.textContent = text;
+    effect.style.position = 'absolute';
+    effect.style.left = x + 'px';
+    effect.style.top = (y - 20) + 'px';
+    effect.style.color = '#ffcc00';
+    effect.style.fontWeight = 'bold';
+    effect.style.textShadow = '0px 0px 3px #000';
+    effect.style.zIndex = '10';
+    effect.style.pointerEvents = 'none';
+    
+    gameContainer.appendChild(effect);
+    
+    // 動畫效果
+    let opacity = 1;
+    let posY = y - 20;
+    
+    const animateEffect = () => {
+        opacity -= 0.02;
+        posY -= 0.5;
+        
+        effect.style.opacity = opacity;
+        effect.style.top = posY + 'px';
+        
+        if (opacity > 0) {
+            requestAnimationFrame(animateEffect);
+        } else {
+            gameContainer.removeChild(effect);
+        }
+    };
+    
+    requestAnimationFrame(animateEffect);
+}
+    </script>
+</body>
+</html>
