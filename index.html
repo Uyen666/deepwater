@@ -288,6 +288,11 @@
 	    <p>(藉由障礙物續一次跳躍)下左右移動</p>
             <p>潛得越深分數越高，但氧氣會逐漸減少</p>
             <p>收集氣泡補充氧氣，避開障礙物和鯊魚</p>
+            <p style="color: #ffcc00; margin-top: 15px; font-size: 16px; text-align: center; line-height: 1.5;">
+                【手機版控制】<br>
+                向上滑動：跳躍 / 向下滑動：下潛<br>
+                左右拖曳：左右移動
+            </p>
             <button id="start-button">開始遊戲</button>
         </div>
         
@@ -381,13 +386,6 @@ let zoneExplorationBonus = {
                     startY: t.clientY,
                     isSwipingDown: false // 紀錄是否處於往下滑狀態
                 };
-                
-                // 判斷按住左半邊還是右半邊
-                if (t.clientX < window.innerWidth / 2) {
-                    keys['ArrowLeft'] = true;
-                } else {
-                    keys['ArrowRight'] = true;
-                }
             }
         }, {passive: false});
 
@@ -427,12 +425,16 @@ let zoneExplorationBonus = {
                         touchInfo.startY = t.clientY;
                     }
                     
-                    // 動態更新左右
-                    if (t.clientX < window.innerWidth / 2) {
+                    // 動態更新左右 (往右拖曳 = 右移，往左拖曳 = 左移)
+                    const moveThreshold = 10;
+                    if (t.clientX - touchInfo.startX > moveThreshold) {
+                        keys['ArrowRight'] = true;
+                        keys['ArrowLeft'] = false;
+                    } else if (touchInfo.startX - t.clientX > moveThreshold) {
                         keys['ArrowLeft'] = true;
                         keys['ArrowRight'] = false;
                     } else {
-                        keys['ArrowRight'] = true;
+                        keys['ArrowRight'] = false;
                         keys['ArrowLeft'] = false;
                     }
                 }
@@ -446,12 +448,9 @@ let zoneExplorationBonus = {
                 let touchInfo = activeTouches[t.identifier];
                 
                 if (touchInfo) {
-                    // 釋放左右
-                    if (t.clientX < window.innerWidth / 2) {
-                        keys['ArrowLeft'] = false;
-                    } else {
-                        keys['ArrowRight'] = false;
-                    }
+                    // 釋放所有方向鍵
+                    keys['ArrowLeft'] = false;
+                    keys['ArrowRight'] = false;
                     
                     // 釋放向下
                     if (touchInfo.isSwipingDown) {
