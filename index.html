@@ -368,6 +368,112 @@ let zoneExplorationBonus = {
             keys[e.key] = false;
         });
 
+        // 手機端觸控監聽
+        let activeTouches = {};
+
+        // 當觸控開始
+        document.addEventListener('touchstart', (e) => {
+            if (!gameRunning) return; // 確保不在選單時攔截
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                let t = e.changedTouches[i];
+                activeTouches[t.identifier] = { 
+                    startX: t.clientX, 
+                    startY: t.clientY,
+                    isSwipingDown: false // 紀錄是否處於往下滑狀態
+                };
+                
+                // 判斷按住左半邊還是右半邊
+                if (t.clientX < window.innerWidth / 2) {
+                    keys['ArrowLeft'] = true;
+                } else {
+                    keys['ArrowRight'] = true;
+                }
+            }
+        }, {passive: false});
+
+        // 當觸控滑動
+        document.addEventListener('touchmove', (e) => {
+            if (!gameRunning) return;
+            e.preventDefault(); // 防止畫面滾動
+            
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                let t = e.changedTouches[i];
+                let touchInfo = activeTouches[t.identifier];
+                
+                if (touchInfo) {
+                    // 偵測向上滑動 (跳躍)：滑動超過 30px
+                    if (touchInfo.startY - t.clientY > 30) { 
+                        keys['ArrowUp'] = true;
+                        
+                        // 取消往下潛狀態
+                        if (touchInfo.isSwipingDown) {
+                            keys['ArrowDown'] = false;
+                            touchInfo.isSwipingDown = false;
+                        }
+
+                        // 更新 startY，避免同一滑動被無限重複觸發
+                        touchInfo.startY = t.clientY;
+                        
+                        // 稍後自動釋放跳躍鍵，讓玩家不需放開螢幕也能連續滑跳
+                        setTimeout(() => {
+                            keys['ArrowUp'] = false;
+                        }, 100);
+                        
+                    // 偵測向下滑動 (下潛)：滑動超過 30px
+                    } else if (t.clientY - touchInfo.startY > 30) {
+                        keys['ArrowDown'] = true;
+                        touchInfo.isSwipingDown = true;
+                        // 更新 startY
+                        touchInfo.startY = t.clientY;
+                    }
+                    
+                    // 動態更新左右
+                    if (t.clientX < window.innerWidth / 2) {
+                        keys['ArrowLeft'] = true;
+                        keys['ArrowRight'] = false;
+                    } else {
+                        keys['ArrowRight'] = true;
+                        keys['ArrowLeft'] = false;
+                    }
+                }
+            }
+        }, {passive: false});
+
+        // 當觸控結束
+        function handleTouchEnd(e) {
+            for (let i = 0; i < e.changedTouches.length; i++) {
+                let t = e.changedTouches[i];
+                let touchInfo = activeTouches[t.identifier];
+                
+                if (touchInfo) {
+                    // 釋放左右
+                    if (t.clientX < window.innerWidth / 2) {
+                        keys['ArrowLeft'] = false;
+                    } else {
+                        keys['ArrowRight'] = false;
+                    }
+                    
+                    // 釋放向下
+                    if (touchInfo.isSwipingDown) {
+                        keys['ArrowDown'] = false;
+                    }
+                    
+                    delete activeTouches[t.identifier];
+                }
+            }
+            
+            // 防呆機制：如果螢幕上沒有手指了，清空所有移動、跳躍與下潛狀態
+            if (e.touches.length === 0) {
+                keys['ArrowLeft'] = false;
+                keys['ArrowRight'] = false;
+                keys['ArrowUp'] = false;
+                keys['ArrowDown'] = false;
+            }
+        }
+
+        document.addEventListener('touchend', handleTouchEnd);
+        document.addEventListener('touchcancel', handleTouchEnd);
+
         // 開始遊戲事件監聽
         startButton.addEventListener('click', startGame);
         restartButton.addEventListener('click', startGame);
