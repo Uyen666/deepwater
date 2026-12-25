@@ -1,22 +1,36 @@
-# 潛水大探索 (Deep Water Exploration)
+<h1 align="center">Deep Water Exploration (潛水大探索)</h1>
 
-![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+<p align="center">
+  <strong>Playable HTML5 / CSS3 / JS Underwater Arcade Survival Game with Dynamic Depth Zones &amp; Touch Controls</strong><br />
+  原生 HTML5 海底冒險生存街機遊戲 — 動態深海分層、氧氣資源管理、鯊魚閃避與桌機／行動雙端支援
+</p>
 
-《潛水大探索》是一款基於原生 HTML5 Canvas / DOM 物理模擬與 CSS3 動畫技術開發的水下冒險 Arcade 遊戲。玩家將扮演一名潛水員，探索充滿驚險的海底世界。隨著下潛深度增加，考驗玩家在限時氧氣與危機四伏的海底環境中的反應力與生存策略！
+<p align="center">
+  <a href="https://uyen666.github.io/deepwater/"><img src="https://img.shields.io/badge/Play%20Live-GitHub%20Pages-2ea043.svg?style=flat-square" alt="Play Live" /></a>
+  <img src="https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5" />
+  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="JavaScript" />
+  <img src="https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white" alt="CSS3" />
+</p>
+
+<p align="center">
+  <a href="https://uyen666.github.io/deepwater/"><strong>▶ Play Now / 線上試玩</strong></a> · <a href="#-english">English</a> · <a href="#-繁體中文">繁體中文</a>
+</p>
 
 ---
 
-## 📖 目錄 (Table of Contents)
-- [✨ 遊戲特色 (Features)](#-遊戲特色-features)
-- [🎮 遊戲方法與機制 (Gameplay & Mechanics)](#-遊戲方法與機制-gameplay--mechanics)
-- [🕹️ 操作說明 (Controls)](#️-操作說明-controls)
-- [🏗️ 專案架構 (Project Architecture)](#-專案架構-project-architecture)
-- [🚀 如何運行 (How to Run)](#-如何運行-how-to-run)
-- [📊 計分與結算機制 (Scoring System)](#-計分與結算機制-scoring-system)
+## 🇺🇸 English
+
+### Overview
+
+**Deep Water Exploration** is a lightweight, zero-build HTML5 underwater arcade game. Dive through four escalating depth zones (`0m → 200m → 350m → 500m+`), collect bubbles to replenish oxygen, bounce off rising rock obstacles to reload jumps, and dodge faster deep-sea sharks on either desktop keyboard (`↑ ↓ ← →`) or mobile touch gestures.
+
+- **Play Instantly**: Open the [Live Demo on GitHub Pages](https://uyen666.github.io/deepwater/), or open `index.html` in any modern browser.
 
 ---
+
+## 🇹🇼 繁體中文
+
+《潛水大探索》是一款基於原生 HTML5 / DOM 物理模擬與 CSS3 動畫技術開發的水下冒險街機遊戲。支援直接於 [GitHub Pages 線上遊玩](https://uyen666.github.io/deepwater/)。
 
 ## ✨ 遊戲特色 (Features)
 
