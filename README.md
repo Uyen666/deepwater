@@ -16,6 +16,10 @@
   <a href="https://uyen666.github.io/deepwater/"><strong>▶ Play Now / 線上試玩</strong></a> · <a href="#-english">English</a> · <a href="#-繁體中文">繁體中文</a>
 </p>
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="Deep Water Exploration game preview" width="760" />
+</p>
+
 ---
 
 ## 🇺🇸 English
